@@ -1,0 +1,32 @@
+name: Build Dethrace-X
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout Dethrace-X
+        uses: actions/checkout@v4
+
+      - name: Clone RXDK
+        run: |
+          git clone --depth 1 https://github.com/Team-Resurgent/RXDK.git C:\ProgramData\RXDK
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Build Dethrace-X
+        run: |
+          python tools/build.py
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Dethrace-X-Xbox
+          path: out/Release/Build/Dethrace-X/default.xbe
+          
