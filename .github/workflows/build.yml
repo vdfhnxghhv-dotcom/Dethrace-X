@@ -11,13 +11,15 @@ jobs:
       - name: Checkout Dethrace-X
         uses: actions/checkout@v4
 
-      - name: Install RXDK
+      - name: Extract RXDK via 7z
+        timeout-minutes: 5
         shell: pwsh
         run: |
           $url = "https://github.com/Team-Resurgent/RXDK/releases/download/V1.4.2/RXDK-Setup.exe"
           $out = "$env:TEMP\RXDK-Setup.exe"
           Invoke-WebRequest -Uri $url -OutFile $out
-          Start-Process -FilePath $out -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=C:\ProgramData\RXDK" -Wait
+          New-Item -ItemType Directory -Force -Path "C:\ProgramData\RXDK" | Out-Null
+          7z x $out -o"C:\ProgramData\RXDK" -y
           Get-ChildItem "C:\ProgramData\RXDK" -Depth 2
 
       - name: Set up Python
