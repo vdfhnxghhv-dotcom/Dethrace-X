@@ -11,17 +11,27 @@ jobs:
       - name: Checkout Dethrace-X
         uses: actions/checkout@v4
 
-      - name: Inspect RXDK Installer and Paths
-        timeout-minutes: 3
+      - name: Setup RXDK LLVM Toolchain
+        timeout-minutes: 2
         shell: pwsh
         run: |
-          $url = "https://github.com/Team-Resurgent/RXDK/releases/download/V1.4.2/RXDK-Setup.exe"
-          $out = "$env:TEMP\RXDK-Setup.exe"
-          Invoke-WebRequest -Uri $url -OutFile $out
-          cmd /c "$out /?"
-          Get-ChildItem "C:\" -Filter "*RXDK*" -Depth 2 -ErrorAction SilentlyContinue
-          Get-ChildItem "C:\ProgramData" -ErrorAction SilentlyContinue
-          Get-ChildItem "C:\Program Files (x86)" -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force -Path "C:\ProgramData\RXDK\llvm\xbox-windows-x64" | Out-Null
+          $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/Team-Resurgent/llvm-project/releases?per_page=10" -ErrorAction SilentlyContinue
+          $asset = $null
+          if ($rel) {
+            foreach ($r in $rel) {
+              $found = $r.assets | Where-Object { $_.name -match "xbox-windows-x64" } | Select-Object -First 1
+              if ($found) { $asset = $found; break }
+            }
+          }
+          if ($asset) {
+            $zip = "$env:TEMP\xbox-windows-x64.zip"
+            Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $zip
+            Expand-Archive -Path $zip -DestinationPath "C:\ProgramData\RXDK\llvm\xbox-windows-x64" -Force
+          } else {
+            Write-Output "No xbox-windows-x64 asset found in Team-Resurgent/llvm-project releases"
+          }
+          Get-ChildItem "C:\ProgramData\RXDK\llvm\xbox-windows-x64" -ErrorAction SilentlyContinue
 
       - name: Set up Python
         uses: actions/setup-python@v5
