@@ -139,3 +139,4 @@ jobs:
           name: Dethrace-X-xbe
           path: out/Release/Build/Dethrace-X/default.xbe
           if-no-files-found: error
+          
