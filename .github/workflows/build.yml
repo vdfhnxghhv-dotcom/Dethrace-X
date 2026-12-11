@@ -15,7 +15,8 @@ jobs:
         timeout-minutes: 2
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path "C:\ProgramData\RXDK\llvm\xbox-windows-x64" | Out-Null
+          $target = "C:\ProgramData\RXDK\llvm\xbox-windows-x64"
+          New-Item -ItemType Directory -Force -Path $target | Out-Null
           $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/Team-Resurgent/llvm-project/releases?per_page=10" -ErrorAction SilentlyContinue
           $asset = $null
           if ($rel) {
@@ -25,13 +26,17 @@ jobs:
             }
           }
           if ($asset) {
+            Write-Output "Downloading: $($asset.browser_download_url)"
             $zip = "$env:TEMP\xbox-windows-x64.zip"
             Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $zip
-            Expand-Archive -Path $zip -DestinationPath "C:\ProgramData\RXDK\llvm\xbox-windows-x64" -Force
+            Expand-Archive -Path $zip -DestinationPath $target -Force
           } else {
             Write-Output "No xbox-windows-x64 asset found in Team-Resurgent/llvm-project releases"
           }
-          Get-ChildItem "C:\ProgramData\RXDK\llvm\xbox-windows-x64" -ErrorAction SilentlyContinue
+          Write-Output "--- Target dir ---"
+          Get-ChildItem $target -Recurse -Depth 3 -ErrorAction SilentlyContinue | Select-Object -First 40 FullName
+          Write-Output "--- Search clang on C:\ ---"
+          Get-ChildItem "C:\" -Filter "clang.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 10 FullName
 
       - name: Set up Python
         uses: actions/setup-python@v5
