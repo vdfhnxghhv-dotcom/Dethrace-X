@@ -33,7 +33,6 @@ jobs:
             "$target\bin",
             "$PWD"
           )
-
           foreach ($d in $dirs) {
             if (Test-Path $d) {
               $dest = Join-Path $d "picolibc.h"
@@ -44,7 +43,22 @@ jobs:
               }
             }
           }
-          Write-Output "picolibc.h placed in include/search directories"
+
+          $libcInc = "$target\libc\include"
+          $sysInc = "$target\host-sysroot\include"
+          if (Test-Path $libcInc) {
+            Copy-Item -Path "$libcInc\*" -Destination $sysInc -Recurse -Force -ErrorAction SilentlyContinue
+          }
+          $stdioFound = Get-ChildItem -Path $target -Filter "stdio.h" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($stdioFound) {
+            Write-Output "Found stdio.h at: $($stdioFound.FullName)"
+            Copy-Item -Path $stdioFound.FullName -Destination "$sysInc\stdio.h" -Force
+            if (Test-Path "$PWD\xbox\include") {
+              Copy-Item -Path $stdioFound.FullName -Destination "$PWD\xbox\include\stdio.h" -Force
+            }
+          } else {
+            Write-Output "stdio.h not found inside xbox-windows-x64"
+          }
 
       - name: Set up Python
         uses: actions/setup-python@v5
