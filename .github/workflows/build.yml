@@ -18,9 +18,14 @@ jobs:
           $url = "https://github.com/Team-Resurgent/RXDK/releases/download/V1.4.2/RXDK-Setup.exe"
           $out = "$env:TEMP\RXDK-Setup.exe"
           Invoke-WebRequest -Uri $url -OutFile $out
-          cmd /c "$out /SP- /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=C:\ProgramData\RXDK"
+          $proc = Start-Process -FilePath $out -PassThru
+          Start-Sleep -Seconds 45
+          if (-not $proc.HasExited) {
+            Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+          }
           Get-ChildItem "C:\ProgramData\RXDK" -ErrorAction SilentlyContinue
           Get-ChildItem "C:\RXDK" -ErrorAction SilentlyContinue
+          Get-ChildItem "$env:LOCALAPPDATA" -Filter "*RXDK*" -ErrorAction SilentlyContinue
 
       - name: Set up Python
         uses: actions/setup-python@v5
