@@ -46,29 +46,23 @@ jobs:
             }
           }
 
-          $libcInc = "$target\libc\include"
           $sysInc = "$target\host-sysroot\include"
+          $xboxBadStdio = Join-Path $PWD "xbox\include\stdio.h"
+          if (Test-Path $xboxBadStdio) {
+            Remove-Item -Path $xboxBadStdio -Force
+          }
+
+          $mingwInc = Join-Path $sysInc "x86_64-w64-mingw32"
+          if (Test-Path $mingwInc) {
+            Copy-Item -Path "$mingwInc\*" -Destination $sysInc -Recurse -Force -ErrorAction SilentlyContinue
+          }
+
+          $libcInc = "$target\libc\include"
           if (Test-Path $libcInc) {
             Copy-Item -Path "$libcInc\*" -Destination $sysInc -Recurse -Force -ErrorAction SilentlyContinue
           }
 
-          $stdioFound = Get-ChildItem -Path $target -Filter "stdio.h" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
-          if ($stdioFound) {
-            Write-Output "Found stdio.h at: $($stdioFound.FullName)"
-            $sysStdio = Join-Path $sysInc "stdio.h"
-            if ($stdioFound.FullName -ne $sysStdio) {
-              Copy-Item -Path $stdioFound.FullName -Destination $sysStdio -Force
-            }
-            $xboxInc = Join-Path $PWD "xbox\include"
-            if (Test-Path $xboxInc) {
-              $xboxStdio = Join-Path $xboxInc "stdio.h"
-              if ($stdioFound.FullName -ne $xboxStdio) {
-                Copy-Item -Path $stdioFound.FullName -Destination $xboxStdio -Force
-              }
-            }
-          } else {
-            Write-Output "stdio.h not found inside xbox-windows-x64"
-          }
+          Write-Output "Sysroot headers prepared under $sysInc"
 
       - name: Set up Python
         uses: actions/setup-python@v5
