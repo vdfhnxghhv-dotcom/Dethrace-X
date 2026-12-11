@@ -11,21 +11,17 @@ jobs:
       - name: Checkout Dethrace-X
         uses: actions/checkout@v4
 
-      - name: Install RXDK
+      - name: Inspect RXDK Installer and Paths
         timeout-minutes: 3
         shell: pwsh
         run: |
           $url = "https://github.com/Team-Resurgent/RXDK/releases/download/V1.4.2/RXDK-Setup.exe"
           $out = "$env:TEMP\RXDK-Setup.exe"
           Invoke-WebRequest -Uri $url -OutFile $out
-          $proc = Start-Process -FilePath $out -PassThru
-          Start-Sleep -Seconds 45
-          if (-not $proc.HasExited) {
-            Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
-          }
-          Get-ChildItem "C:\ProgramData\RXDK" -ErrorAction SilentlyContinue
-          Get-ChildItem "C:\RXDK" -ErrorAction SilentlyContinue
-          Get-ChildItem "$env:LOCALAPPDATA" -Filter "*RXDK*" -ErrorAction SilentlyContinue
+          cmd /c "$out /?"
+          Get-ChildItem "C:\" -Filter "*RXDK*" -Depth 2 -ErrorAction SilentlyContinue
+          Get-ChildItem "C:\ProgramData" -ErrorAction SilentlyContinue
+          Get-ChildItem "C:\Program Files (x86)" -ErrorAction SilentlyContinue
 
       - name: Set up Python
         uses: actions/setup-python@v5
