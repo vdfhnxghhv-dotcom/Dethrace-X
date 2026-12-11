@@ -14,6 +14,13 @@ jobs:
       - name: Clone RXDK
         run: |
           git clone --depth 1 https://github.com/Team-Resurgent/RXDK.git C:\ProgramData\RXDK
+          dir C:\ProgramData\RXDK
+
+      - name: Check RXDK Releases via GitHub API
+        shell: pwsh
+        run: |
+          $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/Team-Resurgent/RXDK/releases" -ErrorAction SilentlyContinue
+          if ($rel) { $rel | ForEach-Object { $_.tag_name; $_.assets.browser_download_url } } else { "No releases found" }
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -26,6 +33,7 @@ jobs:
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: Dethrace-X-Xbox
           path: out/Release/Build/Dethrace-X/default.xbe
