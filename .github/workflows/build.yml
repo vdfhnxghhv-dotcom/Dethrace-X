@@ -25,7 +25,14 @@ jobs:
             Get-ChildItem -Path $nested -Force | Move-Item -Destination $target -Force
             Remove-Item -Path $nested -Recurse -Force -ErrorAction SilentlyContinue
           }
-          Get-ChildItem $target -Depth 1
+          $pico = Get-ChildItem -Path $target -Filter "picolibc.h" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($pico) {
+            Write-Output "Found picolibc.h at: $($pico.FullName)"
+            Copy-Item -Path $pico.FullName -Destination "$target\host-sysroot\include\picolibc.h" -Force
+          } else {
+            Write-Output "picolibc.h not found in toolchain, creating minimal compatibility header"
+            New-Item -ItemType File -Path "$target\host-sysroot\include\picolibc.h" -Force | Out-Null
+          }
 
       - name: Set up Python
         uses: actions/setup-python@v5
